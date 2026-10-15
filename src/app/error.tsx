@@ -12,6 +12,21 @@ export default function Error({
 }) {
   useEffect(() => {
     console.error(error);
+    // ponytail: a tab opened before a redeploy asks for chunks that no longer
+    // exist; one hard reload picks up the new build. The 10s window stops
+    // reload loops if the chunk is genuinely broken.
+    const isChunkError =
+      error.name === "ChunkLoadError" ||
+      /Loading chunk|Failed to fetch dynamically imported module/.test(error.message);
+    if (!isChunkError) return;
+    try {
+      const last = Number(sessionStorage.getItem("jaryq-chunk-reload") ?? 0);
+      if (Date.now() - last < 10_000) return;
+      sessionStorage.setItem("jaryq-chunk-reload", String(Date.now()));
+    } catch {
+      return;
+    }
+    window.location.reload();
   }, [error]);
 
   return (
