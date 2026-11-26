@@ -19,6 +19,16 @@ export function readAudioDuration(file: File): Promise<number> {
   });
 }
 
+// iOS Safari often leaves File.type empty (.m4b, .opus…); fall back to extension.
+const AUDIO_EXT: Record<string, string> = {
+  mp3: "audio/mpeg", m4a: "audio/mp4", m4b: "audio/mp4", aac: "audio/aac",
+  wav: "audio/wav", ogg: "audio/ogg", oga: "audio/ogg", opus: "audio/ogg", flac: "audio/flac",
+};
+export function fileType(file: File): string {
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+  return file.type || AUDIO_EXT[ext] || "application/octet-stream";
+}
+
 // Raw PUT of the file bytes to a presigned R2 URL. XHR because fetch has no
 // upload progress events.
 export function uploadToR2(
@@ -29,7 +39,7 @@ export function uploadToR2(
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("PUT", uploadUrl);
-    xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+    xhr.setRequestHeader("Content-Type", fileType(file));
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
     };
@@ -57,7 +67,7 @@ export async function presignAndUpload(
       kind,
       bookId,
       filename: file.name,
-      contentType: file.type,
+      contentType: fileType(file),
     }),
   });
   if (!res.ok) {

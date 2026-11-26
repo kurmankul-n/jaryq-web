@@ -411,7 +411,8 @@ export function BookForm({ genres, book, chapters }: Props) {
             <div className="flex items-center gap-3 text-sm text-jaryq-text-muted">
               <Input
                 type="file"
-                accept="audio/*"
+                // ponytail: iOS Safari greys out audio files for accept="audio/*" (WebKit bug) — explicit list instead
+                accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/wav,audio/ogg,audio/flac,.mp3,.m4a,.m4b,.aac,.wav,.ogg,.oga,.opus,.flac"
                 onChange={(e) => onChapterFile(row.localId, e.target.files?.[0])}
                 className="flex-1 rounded-lg border-jaryq-border-light bg-white"
               />
